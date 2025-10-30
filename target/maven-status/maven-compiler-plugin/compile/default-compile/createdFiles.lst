@@ -1,0 +1,5 @@
+com\example\authservice\service\UserService$1.class
+com\example\authservice\service\UserService.class
+com\example\authservice\AuthServiceApplication.class
+com\example\authservice\controller\UserController.class
+com\example\authservice\model\User.class

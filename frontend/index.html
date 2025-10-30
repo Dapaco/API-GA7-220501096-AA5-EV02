@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Dp</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="background"></div>
+    <div class="container d-flex align-items-center justify-content-center min-vh-100">
+      <div class="card shadow-lg" style="max-width:900px;width:100%">
+        <div class="row g-0">
+          <div class="col-md-5 text-white left p-4 d-flex flex-column justify-content-center align-items-start">
+            <h2 class="mb-3 fw-bold">Bienvenido</h2>
+            <p>Gestiona tus usuarios localmente con una API.</p>
+          </div>
+          <div class="col-md-7 bg-white right p-4">
+            <ul class="nav nav-tabs mb-3" id="tab" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button">Registro</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button">Login</button>
+              </li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="register" role="tabpanel">
+                <input id="usuarioReg" class="form-control mb-3" placeholder="Usuario">
+                <input id="passwordReg" class="form-control mb-3" placeholder="Password" type="password">
+                <button class="btn btn-primary w-100 pulse" onclick="registrar()">Registrar</button>
+              </div>
+              <div class="tab-pane fade" id="login" role="tabpanel">
+                <input id="usuarioLogin" class="form-control mb-3" placeholder="Usuario">
+                <input id="passwordLogin" class="form-control mb-3" placeholder="Password" type="password">
+                <button class="btn btn-success w-100 pulse" onclick="login()">Iniciar sesión</button>
+              </div>
+            </div>
+            <div id="resultado" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const API_BASE = "http://localhost:8080/api";
+
+      async function registrar() {
+        const usuario = document.getElementById("usuarioReg").value.trim();
+        const password = document.getElementById("passwordReg").value.trim();
+
+        if (!usuario || !password) {
+          showResult("error", "Por favor completa todos los campos.");
+          return;
+        }
+
+        try {
+          const res = await fetch(API_BASE + "/registro", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario: usuario, password: password })
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            showResult("ok", data.mensaje || "Registro exitoso");
+            showSuccessAnimation("✅ Registro exitoso");
+            document.getElementById("usuarioReg").value = "";
+            document.getElementById("passwordReg").value = "";
+          } else {
+            showResult("error", data.mensaje || "Error al registrar usuario");
+          }
+        } catch (error) {
+          console.error(error);
+          showResult("error", "No se pudo conectar con el servidor");
+        }
+      }
+
+      async function login() {
+        const usuario = document.getElementById("usuarioLogin").value.trim();
+        const password = document.getElementById("passwordLogin").value.trim();
+
+        try {
+          const res = await fetch(API_BASE + "/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario: usuario, password: password })
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            showResult("ok", data.mensaje);
+            showSuccessAnimation("🎉 Bienvenido " + usuario);
+          } else {
+            showResult("error", data.mensaje);
+          }
+        } catch (error) {
+          showResult("error", "Error al conectar con el servidor");
+        }
+      }
+
+      function showResult(type, message) {
+        const div = document.getElementById("resultado");
+        div.innerHTML = `
+          <div class="alert ${type === 'ok' ? 'alert-success' : 'alert-danger'} fade-in">
+            ${message}
+          </div>
+        `;
+        setTimeout(() => div.innerHTML = "", 4000);
+      }
+
+      function showSuccessAnimation(msg) {
+        const toast = document.createElement("div");
+        toast.className = "toast-success";
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.classList.add("show"), 50);
+        setTimeout(() => toast.classList.remove("show"), 2500);
+        setTimeout(() => toast.remove(), 3000);
+      }
+    </script>
+  </body>
+</html>
